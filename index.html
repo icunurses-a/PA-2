@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Final Physical Assessment</title>
+<style>
+    :root {
+        --bg-color: #0f172a;
+        --card-bg: #1e293b;
+        --text-primary: #e2e8f0;
+        --text-secondary: #94a3b8;
+        --accent-color: #38bdf8;
+        --gold: #fbbf24;
+        --purple: #a855f7;
+        --success: #22c55e;
+        --error: #ef4444;
+        --neon-glow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; cursor: none; }
+    
+    body {
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    /* --- CUSTOM CURSOR & CLICK EFFECTS --- */
+    #custom-cursor {
+        position: fixed;
+        pointer-events: none;
+        color: var(--accent-color);
+        font-weight: bold;
+        font-size: 14px;
+        text-shadow: 0 0 5px #000;
+        z-index: 9999;
+        transform: translate(10px, 10px);
+        white-space: nowrap;
+    }
+
+    .click-burst {
+        position: fixed;
+        pointer-events: none;
+        color: #ff007f;
+        font-weight: bold;
+        font-size: 1rem;
+        animation: floatUp 1s forwards;
+        z-index: 10000;
+        white-space: nowrap;
+        text-shadow: 0 0 10px white;
+    }
+
+    @keyframes floatUp {
+        0% { opacity: 1; transform: translateY(0) scale(1); }
+        100% { opacity: 0; transform: translateY(-50px) scale(1.5); }
+    }
+
+    /* --- HEADER STYLES --- */
+    header {
+        text-align: center;
+        padding: 20px;
+        width: 100%;
+        background: rgba(15, 23, 42, 0.95);
+        border-bottom: 2px solid #334155;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        backdrop-filter: blur(5px);
+    }
+
+    .final-effect {
+        font-size: 4rem;
+        font-weight: 900;
+        display: inline-block;
+        animation: pump 0.5s infinite alternate, rgb-rotate 2s linear infinite;
+        margin-right: 15px;
+        letter-spacing: 5px;
+    }
+
+    h1 { margin: 0; font-size: 1.8rem; text-transform: uppercase; letter-spacing: 2px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; }
+
+    .amer-brand {
+        font-size: 1.5rem;
+        font-weight: 900;
+        margin-top: 10px;
+        display: inline-block;
+        animation: pump 0.8s infinite alternate, rgb-rotate 3s linear infinite;
+    }
+
+    @keyframes pump {
+        0% { transform: scale(1); }
+        100% { transform: scale(1.1); text-shadow: 0 0 20px rgba(255,255,255,0.8); }
+    }
+
+    @keyframes rgb-rotate {
+        0% { color: #ff0000; filter: hue-rotate(0deg); }
+        100% { color: #ff0000; filter: hue-rotate(360deg); }
+    }
+
+    /* --- LAYOUT --- */
+    .container {
+        width: 95%;
+        max-width: 1200px;
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 20px;
+        padding: 20px 0;
+        flex-grow: 1;
+        position: relative;
+    }
+
+    @media (max-width: 800px) {
+        .container { grid-template-columns: 1fr; }
+        .final-effect { font-size: 3rem; }
+    }
+
+    .main-panel {
+        background: var(--card-bg);
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        border: 1px solid #334155;
+        min-height: 500px;
+        position: relative;
+    }
+
+    /* SIDEBAR */
+    .sidebar { display: flex; flex-direction: column; gap: 20px; }
+    .stat-card {
+        background: var(--card-bg);
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        border: 1px solid #334155;
+    }
+
+    /* PET */
+    #pet-canvas {
+        background: #000;
+        border-radius: 10px;
+        border: 2px solid var(--accent-color);
+        box-shadow: var(--neon-glow);
+        margin: 0 auto;
+        display: block;
+    }
+    .pet-mood { font-size: 1.2rem; margin-top: 10px; color: var(--accent-color); font-weight: bold; }
+
+    /* MENU UI */
+    .menu-btn {
+        display: block;
+        width: 100%;
+        padding: 15px;
+        margin: 10px 0;
+        background: #334155;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        transition: all 0.3s;
+        text-transform: uppercase;
+        font-weight: bold;
+    }
+    .menu-btn:hover { background: var(--accent-color); color: #000; transform: translateX(5px); }
+    .menu-btn.review-mode { border: 2px solid var(--success); background: #064e3b; }
+
+    /* QUIZ UI */
+    .question-box { margin-bottom: 20px; }
+    .q-text { font-size: 1.3rem; margin-bottom: 20px; line-height: 1.5; }
+    
+    .option-btn {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        padding: 15px;
+        margin: 8px 0;
+        background: #28364d;
+        border: 2px solid transparent;
+        border-radius: 8px;
+        color: var(--text-primary);
+        transition: 0.2s;
+        text-align: left;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--accent-color); background: #334155; }
+    .option-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    
+    .option-btn.correct { background: rgba(34, 197, 94, 0.3); border-color: var(--success); color: #fff; font-weight: bold;}
+    .option-btn.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--error); opacity: 0.7; }
+    .option-btn.review-correct { border: 2px solid var(--success); background: rgba(34, 197, 94, 0.1); box-shadow: 0 0 10px var(--success); }
+    .option-btn.dimmed { opacity: 0.2; pointer-events: none; }
+
+    /* FLASHCARD UI */
+    .flashcard {
+        width: 100%;
+        height: 300px;
+        perspective: 1000px;
+        margin-bottom: 20px;
+    }
+    .flashcard-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        text-align: center;
+        transition: transform 0.6s;
+        transform-style: preserve-3d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+    .fc-front, .fc-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        background: #28364d;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        font-size: 1.4rem;
+        border: 2px solid var(--accent-color);
+    }
+    .fc-back { transform: rotateY(180deg); background: #1e3a8a; }
+
+    /* CONTROLS & UTILS */
+    .controls {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+        border-top: 1px solid #334155;
+        padding-top: 20px;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .control-btn {
+        background: transparent;
+        border: 1px solid var(--text-secondary);
+        color: var(--text-secondary);
+        padding: 8px 16px;
+        border-radius: 5px;
+        flex-grow: 1;
+    }
+    .control-btn:hover { background: #fff; color: #000; }
+    .btn-end { border-color: var(--error); color: var(--error); }
+    .btn-end:hover { background: var(--error); color: #fff; }
+
+    /* TIMER */
+    .timer-bar {
+        width: 100%;
+        height: 6px;
+        background: #334155;
+        margin-bottom: 20px;
+        border-radius: 3px;
+        overflow: hidden;
+    }
+    .timer-fill { height: 100%; background: var(--error); width: 100%; transition: width 1s linear; }
+
+    /* ALADDIN CLUE */
+    .aladdin-btn {
+        background: linear-gradient(135deg, #a855f7 0%, #fbbf24 100%);
+        border: none;
+        color: white;
+        font-weight: bold;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    }
+    .aladdin-btn:hover { transform: translateY(-2px); box-shadow: 0 0 15px rgba(251, 191, 36, 0.6); }
+    .clue-bubble {
+        background: #fff;
+        color: #000;
+        padding: 10px;
+        border-radius: 10px;
+        position: absolute;
+        bottom: 80px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80%;
+        text-align: center;
+        display: none;
+        z-index: 50;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+
+    /* SETTINGS INPUTS */
+    .setting-row { margin: 15px 0; text-align: left; }
+    .setting-label { display: block; color: var(--text-secondary); margin-bottom: 5px; }
+    .setting-input { width: 100%; padding: 10px; background: #0f172a; border: 1px solid #334155; color: white; border-radius: 5px; }
+
+    /* XP & BADGES */
+    .xp-bar-container { width: 100%; background: #0f172a; height: 10px; border-radius: 5px; margin-top: 5px; overflow: hidden; }
+    .xp-fill { height: 100%; background: var(--gold); width: 0%; transition: width 0.5s ease; }
+    .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 10px; margin-top: 15px; }
+    .badge { 
+        background: #334155; border-radius: 50%; width: 50px; height: 50px; display: flex; 
+        align-items: center; justify-content: center; font-size: 1.2rem; border: 2px solid transparent; 
+        position: relative; cursor: help;
+    }
+    .badge.locked { opacity: 0.3; filter: grayscale(1); }
+    .badge.unlocked { border-color: var(--gold); box-shadow: 0 0 10px rgba(251, 191, 36, 0.4); animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    
+    @keyframes popIn { 0% { transform: scale(0); } 80% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+    /* CONFETTI CANVAS */
+    #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; display: none; }
+</style>
+</head>
+<body>
+
+<!-- CUSTOM MOUSE FOLLOWER -->
+<div id="custom-cursor">AMER ALSHARIF</div>
+<canvas id="confetti-canvas"></canvas>
+
+<header>
+    <h1><span class="final-effect">FINAL</span> Physical Assessment</h1>
+    <div class="amer-brand">AMER ALSHARIF</div>
+</header>
+
+<div class="container">
+    <main class="main-panel" id="app-area">
+        <!-- Views injected via JS -->
+    </main>
+
+    <aside class="sidebar">
+        <!-- GAMIFICATION STATS -->
+        <div class="stat-card">
+            <h3>Player Stats</h3>
+            <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                <span>Level <span id="level-display" style="color:var(--gold); font-weight:bold;">1</span></span>
+                <span style="font-size:0.8rem; color:var(--text-secondary);">XP: <span id="xp-display">0</span></span>
+            </div>
+            <div class="xp-bar-container"><div class="xp-fill" id="xp-bar"></div></div>
+            
+            <div style="margin-top:20px; text-align:left;">
+                <span style="font-size:0.9rem; color:var(--text-secondary);">Badges:</span>
+                <div class="badge-grid" id="badge-area">
+                    <!-- Badges injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- PET SECTION -->
+        <div class="stat-card">
+            <h3>Medical Bot</h3>
+            <canvas id="pet-canvas" width="150" height="150"></canvas>
+            <div class="pet-mood" id="pet-mood">Status: Ready</div>
+            <p id="pet-speech" style="font-size:0.9rem; font-style:italic; color:#94a3b8;">"Let's study!"</p>
+        </div>
+
+        <!-- SCOREBOARD -->
+        <div class="stat-card">
+            <h3>Scoreboard</h3>
+            <div style="font-size: 2rem; font-weight: bold; color: var(--accent-color);" id="score-display">0</div>
+            <p>Correct Answers</p>
+            <hr style="border-color:#334155">
+            <label style="display:flex; align-items:center; cursor:none; margin-top:10px; justify-content: center;">
+                <input type="checkbox" id="tts-toggle" style="margin-right:10px; cursor:none;"> Auto-Read (Voice)
+            </label>
+        </div>
+    </aside>
+</div>
+
+<script>
+    /**
+     * DATABASE
+     */
+    const rawData = [
+         {q: "Who is responsible for the loss of skin color?", a: "Melanin", opts: ["Keratin", "Hemoglobin", "Bilirubin"]},
+        {q: "What term describes the loss of skin color?", a: "Hypopigmentation", opts: ["Hyperpigmentation", "Erythema", "Cyanosis"]},
+        {q: "What term describes an increase in skin color?", a: "Hyperpigmentation", opts: ["Hypopigmentation", "Vitiligo", "Pallor"]},
+        {q: "What is the medical term for dry skin?", a: "Xerosis", opts: ["Seborrhea", "Pruritus", "Edema"]},
+        {q: "What is the medical term for oily skin?", a: "Seborrhea", opts: ["Xerosis", "Alopecia", "Hirsutism"]},
+        {q: "A significant loss of hair or a full head of hair is called:", a: "Alopecia", opts: ["Hirsutism", "Seborrhea", "Vitiligo"]},
+        {q: "Shaggy or excessive hair growth is called:", a: "Hirsutism", opts: ["Alopecia", "Xerosis", "Clubbing"]},
+        {q: "Hirsutism is often caused by abnormalities in which system?", a: "Endocrine", opts: ["Cardiovascular", "Respiratory", "Digestive"]},
+        {q: "The complete absence of melanin pigment in patchy areas is:", a: "Vitiligo", opts: ["Albinism", "Erythema", "Jaundice"]},
+        {q: "A clump of melanocytes is commonly known as a:", a: "Mole (Nevus)", opts: ["Freckle", "Pustule", "Cyst"]},
+        {q: "Hyperemia in dilated superficial capillaries causing redness is:", a: "Erythema", opts: ["Cyanosis", "Jaundice", "Pallor"]},
+        {q: "A bluish mottled color, often seen in the lips, indicating poor perfusion is:", a: "Cyanosis", opts: ["Erythema", "Jaundice", "Rubor"]},
+        {q: "Generalized coolness of the skin is termed:", a: "Hypothermia", opts: ["Hyperthermia", "Fever", "Pyrexia"]},
+        {q: "Condition occurring when metabolic rate increases causing warmth:", a: "Hyperthermia", opts: ["Hypothermia", "Cyanosis", "Xerosis"]},
+        {q: "Which two conditions are assessed by inspecting skin moisture?", a: "Diaphoresis and Dehydration", opts: ["Color and Tone", "Lesions and Masses", "Vascularity and Bruising"]},
+        {q: "Normal skin texture should feel:", a: "Smooth and firm", opts: ["Rough and dry", "Soft and boggy", "Hard and immobile"]},
+        {q: "What is the normal angle of the nail base?", a: "160 degrees", opts: ["180 degrees", "90 degrees", "120 degrees"]},
+        {q: "Nail clubbing is indicated when the nail angle is:", a: "Greater than 180 degrees", opts: ["Less than 160 degrees", "Exactly 90 degrees", "Flat"]},
+        {q: "Clubbing of the nails is associated with:", a: "Heart disease, lung cancer, pulmonary disease", opts: ["Liver failure", "Kidney stones", "Skin infections"]},
+        {q: "Cherry angiomas are characterized as:", a: "Small bright red raised dots", opts: ["Blue nodules", "Large painful lesions", "Flat brown patches"]},
+        {q: "A junctional nevus is typically:", a: "Flat and common in children", opts: ["Raised and common in adults", "Always malignant", "Blue in color"]},
+        {q: "Jaundice indicates increased levels of:", a: "Bilirubin", opts: ["Melanin", "Hemoglobin", "Oxygen"]},
+        {q: "Edema represents an accumulation of:", a: "Fluid in interstitial space", opts: ["Blood in vessels", "Fat in tissue", "Air in lungs"]},
+        {q: "Lymphadenopathy is defined as lymph node enlargement greater than:", a: "1 cm", opts: ["0.5 cm", "3 cm", "5 cm"]},
+        {q: "The trachea should normally be located:", a: "Midline", opts: ["Deviated to the right", "Deviated to the left", "Posterior to esophagus"]},
+        {q: "To inspect the thyroid, ask the patient to:", a: "Drink sips of water", opts: ["Hold their breath", "Cough forcefully", "Turn head side to side"]},
+        {q: "A normal adult thyroid gland:", a: "Cannot be palpated", opts: ["Is easily palpable", "Is tender to touch", "Is visible on inspection"]},
+        {q: "If the thyroid is palpated and feels hard, it may indicate:", a: "Cancer", opts: ["Infection", "Hyperthyroidism", "Normal finding"]},
+        {q: "If the thyroid is enlarged, what should you auscultate for?", a: "Bruit", opts: ["Crackles", "Wheeze", "Murmur"]},
+        {q: "When auscultating for a thyroid bruit, use the:", a: "Bell of the stethoscope", opts: ["Diaphragm of the stethoscope", "Neither", "Both"]},
+        {q: "Difficulty breathing is termed:", a: "Dyspnea", opts: ["Apnea", "Eupnea", "Bradypnea"]},
+        {q: "Difficulty breathing when lying supine is called:", a: "Orthopnea", opts: ["Dyspnea", "Paroxysmal Nocturnal Dyspnea", "Tachypnea"]},
+        {q: "What is the correct sequence for a respiratory examination?", a: "Inspection, Palpation, Percussion, Auscultation", opts: ["Inspection, Auscultation, Percussion, Palpation", "Palpation, Inspection, Percussion, Auscultation", "Auscultation, Inspection, Palpation, Percussion"]},
+        {q: "The normal AP-to-transverse diameter ratio is:", a: "0.70 to 0.75", opts: ["1.0", "0.50 to 0.55", "2.0"]},
+        {q: "A chest where AP diameter equals transverse diameter (ratio 1.0) is called:", a: "Barrel chest", opts: ["Pectus Excavatum", "Pectus Carinatum", "Scoliosis"]},
+        {q: "Barrel chest is associated with:", a: "Chronic emphysema / COPD", opts: ["Pneumonia", "Tuberculosis", "Heart failure"]},
+        {q: "Symmetric chest expansion is assessed by placing hands at level:", a: "T9 or T10", opts: ["T1 or T2", "C7", "L4 or L5"]},
+        {q: "Hyperresonance on percussion of the lungs indicates:", a: "Pneumothorax or Emphysema (too much air)", opts: ["Pneumonia (consolidation)", "Pleural Effusion (fluid)", "Tumor"]},
+        {q: "High-pitched musical sounds caused by airway obstruction are:", a: "Wheezes", opts: ["Crackles", "Stridor", "Friction Rub"]},
+        {q: "Wheezes are commonly associated with:", a: "Asthma", opts: ["Heart failure", "Pneumonia", "Pleuritis"]},
+        {q: "A sunken sternum is called:", a: "Pectus Excavatum", opts: ["Pectus Carinatum", "Kyphosis", "Scoliosis"]},
+        {q: "A forward protrusion of the sternum is called:", a: "Pectus Carinatum", opts: ["Pectus Excavatum", "Barrel Chest", "Lordosis"]},
+        {q: "A lateral S-shaped curvature of the spine is:", a: "Scoliosis", opts: ["Kyphosis", "Lordosis", "Ankylosis"]},
+        {q: "An exaggerated posterior curvature of the thoracic spine (humpback) is:", a: "Kyphosis", opts: ["Scoliosis", "Lordosis", "Pectus Excavatum"]},
+        {q: "Bronchophony is tested by asking the patient to say:", a: "99", opts: ["E-E-E", "1-2-3", "A-A-A"]},
+        {q: "Egophony is tested by asking the patient to say:", a: "E (sounds like A if abnormal)", opts: ["99", "Blue Moon", "One-Two-Three"]},
+        {q: "Hemoptysis refers to:", a: "Coughing up blood", opts: ["Vomiting blood", "Nose bleed", "Blood in urine"]},
+        {q: "White or clear mucoid sputum typically indicates:", a: "Viral infections or chronic bronchitis", opts: ["Bacterial infection", "Tuberculosis", "Pulmonary edema"]},
+        {q: "Tachypnea is defined as:", a: "Fast breathing", opts: ["Slow breathing", "Normal breathing", "Absence of breathing"]},
+        {q: "Bradypnea is defined as:", a: "Slow breathing", opts: ["Fast breathing", "Deep breathing", "Shallow breathing"]},
+        {q: "Periodic breathing with apnea and hyperventilation is:", a: "Cheyne-Stokes / Periodic breathing", opts: ["Kussmaul breathing", "Biot's breathing", "Eupnea"]},
+        {q: "Crackles are:", a: "Abnormal discontinuous popping sounds", opts: ["Normal breath sounds", "Musical continuous sounds", "Loud grating sounds"]},
+        {q: "When palpating carotid arteries, you must:", a: "Palpate one at a time", opts: ["Palpate both simultaneously", "Use the thumb only", "Press firmly"]},
+        {q: "The optimal position to inspect Jugular Venous Pulse (JVP) is:", a: "Supine at 30-45 degrees", opts: ["Sitting upright (90 degrees)", "Lying flat (0 degrees)", "Standing"]},
+        {q: "Normal Jugular Venous pulsation is:", a: "2 cm or less above sternal angle", opts: ["Greater than 3 cm", "Not visible", "5 cm above clavicle"]},
+        {q: "A palpable vibration resembling a cat's purr over the heart is a:", a: "Thrill", opts: ["Heave", "Murmur", "Bruit"]},
+        {q: "The Aortic valve area is located at:", a: "2nd Right Interspace", opts: ["2nd Left Interspace", "5th Interspace MCL", "4th Left Interspace"]},
+        {q: "The Pulmonic valve area is located at:", a: "2nd Left Interspace", opts: ["2nd Right Interspace", "Left Lower Sternal Border", "Apex"]},
+        {q: "The Tricuspid valve area is located at:", a: "Left Lower Sternal Border", opts: ["2nd Right Interspace", "Apex", "2nd Left Interspace"]},
+        {q: "The Mitral valve area (Apex) is located at:", a: "5th Interspace Midclavicular Line", opts: ["2nd Right Interspace", "3rd Left Interspace", "Sternum"]},
+        {q: "S1 signals the beginning of:", a: "Systole", opts: ["Diastole", "Atrial Kick", "Relaxation"]},
+        {q: "S1 is caused by the closure of which valves?", a: "AV valves (Mitral/Tricuspid)", opts: ["Semilunar valves", "Aortic only", "Pulmonic only"]},
+        {q: "S2 signals the closure of which valves?", a: "Semilunar valves (Aortic/Pulmonic)", opts: ["AV valves", "Mitral only", "Tricuspid only"]},
+        {q: "To detect S3 and S4, place the patient in which position?", a: "Left lateral decubitus", opts: ["Supine", "Sitting forward", "Standing"]},
+        {q: "Nocturia in heart failure patients is caused by:", a: "Recumbency promoting fluid resorption", opts: ["Drinking water at night", "Insomnia", "Medication side effects"]},
+        {q: "A major risk factor for Peripheral Vascular Disease is:", a: "Smoking", opts: ["Exercise", "High fiber diet", "Low salt intake"]},
+        {q: "Normal capillary refill time is:", a: "1-2 seconds", opts: ["5 seconds", "10 seconds", ">3 seconds"]},
+        {q: "The modified Allen test is used to evaluate:", a: "Collateral circulation (Ulnar artery)", opts: ["Deep vein thrombosis", "Valve function", "Carotid patency"]},
+        {q: "A Doppler ultrasonic probe is used to:", a: "Detect weak peripheral pulses", opts: ["Measure temperature", "Assess reflexes", "Visualize bones"]},
+        {q: "Dysphagia refers to:", a: "Difficulty swallowing", opts: ["Pain on swallowing", "Loss of appetite", "Vomiting blood"]},
+        {q: "Pyrosis is the medical term for:", a: "Heartburn", opts: ["Vomiting", "Diarrhea", "Belching"]},
+        {q: "Hematemesis refers to:", a: "Vomiting blood", opts: ["Blood in stool", "Coughing blood", "Nose bleed"]},
+        {q: "Hematemesis may indicate:", a: "Stomach/Duodenal ulcers or varices", opts: ["Appendicitis", "Cholecystitis", "Kidney stones"]},
+        {q: "Anorexia is defined as:", a: "Loss of appetite", opts: ["Excessive eating", "Weight gain", "Nausea"]},
+        {q: "The Liver is located in the:", a: "Right Upper Quadrant (RUQ)", opts: ["RLQ", "LUQ", "LLQ"]},
+        {q: "The Appendix is located in the:", a: "Right Lower Quadrant (RLQ)", opts: ["RUQ", "LUQ", "LLQ"]},
+        {q: "The Spleen is located in the:", a: "Left Upper Quadrant (LUQ)", opts: ["RUQ", "RLQ", "LLQ"]},
+        {q: "The correct sequence for Abdominal examination is:", a: "Inspection, Auscultation, Percussion, Palpation", opts: ["Inspection, Palpation, Percussion, Auscultation", "Palpation, Inspection, Auscultation, Percussion", "Auscultation, Inspection, Palpation, Percussion"]},
+        {q: "Why is Auscultation done before Palpation in the abdomen?", a: "To avoid altering bowel sounds", opts: ["It is less painful", "It is faster", "No specific reason"]},
+        {q: "Normal bowel sounds occur at a rate of:", a: "5-30 per minute", opts: ["< 5 per minute", "> 30 per minute", "Constant sound"]},
+        {q: "Hyperactive bowel sounds are defined as:", a: "> 30 per minute (Loud/Rushing)", opts: ["Silent", "< 5 per minute", "Soft/Low pitched"]},
+        {q: "Hypoactive bowel sounds are defined as:", a: "< 5 per minute", opts: ["> 30 per minute", "Continuous", "Musical"]},
+        {q: "Hypoactive sounds may occur after:", a: "Abdominal surgery or peritonitis", opts: ["Eating a large meal", "Diarrhea", "Laxative use"]},
+        {q: "Which percussion sound is predominant over the stomach and intestines?", a: "Tympany", opts: ["Dullness", "Resonance", "Flatness"]},
+        {q: "Which percussion sound is heard over solid organs like the liver/spleen?", a: "Dullness", opts: ["Tympany", "Hyperresonance", "Resonance"]},
+        {q: "Normal liver span in adults is:", a: "6-12 cm", opts: ["2-4 cm", "15-20 cm", "Same as spleen"]},
+        {q: "Splenic dullness should not be wider than:", a: "7 cm", opts: ["12 cm", "15 cm", "2 cm"]},
+        {q: "Costovertebral Angle (CVA) tenderness assesses the:", a: "Kidneys", opts: ["Liver", "Spleen", "Appendix"]},
+        {q: "CVA tenderness is checked at which rib level?", a: "12th rib", opts: ["5th rib", "1st rib", "Clavicle"]},
+        {q: "Deep palpation of the abdomen is depressed approx:", a: "5-8 cm", opts: ["1 cm", "10-15 cm", "Surface only"]},
+        {q: "Inspiratory Arrest (Murphy Sign) indicates:", a: "Cholecystitis (Gallbladder inflammation)", opts: ["Appendicitis", "Pancreatitis", "Gastritis"]},
+        {q: "The umbilicus should normally be:", a: "Midline and inverted", opts: ["Deviated and everted", "Red and swollen", "Blue"]},
+        {q: "Flexion is defined as:", a: "Bending a limb at a joint", opts: ["Straightening a limb", "Moving away from midline", "Rotating a limb"]},
+        {q: "Extension is defined as:", a: "Straightening a limb at a joint", opts: ["Bending a limb", "Moving toward midline", "Turning palm up"]},
+        {q: "Abduction is moving a limb:", a: "Away from the midline", opts: ["Toward the midline", "In a circle", "Backward"]},
+        {q: "Adduction is moving a limb:", a: "Toward the midline", opts: ["Away from the midline", "Upward", "Downward"]},
+        {q: "Pronation is turning the forearm so the palm is:", a: "Down", opts: ["Up", "Sideways", "Vertical"]},
+        {q: "Supination is turning the forearm so the palm is:", a: "Up", opts: ["Down", "Backward", "Inward"]},
+        {q: "Circumduction is:", a: "Moving the arm in a circle around the shoulder", opts: ["Bending the elbow", "Twisting the wrist", "Shrugging shoulders"]},
+        {q: "Inversion is moving the sole of the foot:", a: "Inward", opts: ["Outward", "Upward", "Downward"]},
+        {q: "Eversion is moving the sole of the foot:", a: "Outward", opts: ["Inward", "Upward", "Downward"]},
+        {q: "Protraction is moving a body part:", a: "Forward parallel to ground", opts: ["Backward", "Up", "Down"]},
+        {q: "Retraction is moving a body part:", a: "Backward parallel to ground", opts: ["Forward", "Up", "Down"]},
+        {q: "Elevation is:", a: "Raising a body part", opts: ["Lowering a body part", "Rotating a body part", "Bending a body part"]},
+        {q: "Depression is:", a: "Lowering a body part", opts: ["Raising a body part", "Extending a body part", "Flexing a body part"]},
+        {q: "Rotation is:", a: "Moving the head around a central axis", opts: ["Bending the neck", "Looking up", "Looking down"]},
+        {q: "Ballottement of the Patella is used to detect:", a: "Large amounts of fluid in the knee", opts: ["Fractures", "Ligament tears", "Muscle strain"]},
+        {q: "In the Ballottement test, you push the patella:", a: "Sharply against the femur", opts: ["Gently upwards", "To the side", "Down the tibia"]},
+        {q: "Hypopigmentation is the opposite of:", a: "Hyperpigmentation", opts: ["Erythema", "Cyanosis", "Jaundice"]},
+        {q: "Seborrhea is to Oily as Xerosis is to:", a: "Dry", opts: ["Wet", "Red", "Blue"]},
+        {q: "A loss of color due to lack of melanin is:", a: "Hypopigmentation", opts: ["Hyperpigmentation", "Jaundice", "Rubor"]},
+        {q: "Excessive hair growth in females following a male pattern is:", a: "Hirsutism", opts: ["Alopecia", "Vitiligo", "Pruritus"]},
+        {q: "Hyperthermia is associated with increased:", a: "Metabolic rate", opts: ["Blood pressure only", "Fluid intake", "Sleep"]},
+        {q: "Which skin color change suggests systemic disease?", a: "Generalized color change", opts: ["Localized bruise", "Sunburn", "Insect bite"]},
+        {q: "Which gland is inspected by swallowing water?", a: "Thyroid", opts: ["Parotid", "Adrenal", "Thymus"]},
+        {q: "Orthopnea is a specific type of:", a: "Dyspnea", opts: ["Apnea", "Arrhythmia", "Murmur"]},
+        {q: "The ratio of AP to Transverse diameter in a normal adult is:", a: "Less than 1 (0.70-0.75)", opts: ["Greater than 1", "Equal to 1", "2:1"]},
+        {q: "Air trapped in the lungs (Hyperinflation) causes which percussion sound?", a: "Hyperresonance", opts: ["Dullness", "Flatness", "Stony Dullness"]},
+        {q: "The Sternal Angle is a landmark for locating:", a: "2nd rib / JVP", opts: ["Xiphoid process", "7th rib", "Apex of heart"]},
+        {q: "Diastolic filling sounds (S3, S4) are low pitched, best heard with the:", a: "Bell", opts: ["Diaphragm", "Unassisted ear", "Doppler"]},
+        {q: "Rebound tenderness (Blumberg sign) is associated with:", a: "Appendicitis/Peritoneal inflammation", opts: ["Gas", "Constipation", "Normal finding"]},
+        {q: "To assess kidney tenderness, use:", a: "Indirect fist percussion", opts: ["Deep palpation", "Light touch", "Auscultation"]},
+        {q: "Moving a limb away from the body's midline is:", a: "Abduction", opts: ["Adduction", "Flexion", "Extension"]},
+        {q: "Checking for 'Clubbing' involves looking at the:", a: "Fingernails", opts: ["Toes only", "Ears", "Nose"]},
+        {q: "A 'Thrill' is to the heart what a '____' is to an artery.", a: "Bruit", opts: ["Murmur", "Click", "Snap"]},
+        {q: "Capillary refill time greater than 2 seconds suggests:", a: "Poor perfusion/Dehydration", opts: ["Normal finding", "Hypertension", "Fever"]},
+        {q: "The valve located at the 2nd Left Interspace is the:", a: "Pulmonic", opts: ["Aortic", "Tricuspid", "Mitral"]},
+        {q: "The valve located at the 5th Interspace MCL is the:", a: "Mitral", opts: ["Tricuspid", "Pulmonic", "Aortic"]},
+        {q: "S1 coincides with the pulse in the:", a: "Carotid artery", opts: ["Radial artery", "Femoral artery", "Pedal artery"]},
+        {q: "Which organ is in the LUQ?", a: "Spleen", opts: ["Liver", "Appendix", "Gallbladder"]},
+        {q: "Which organ is in the RLQ?", a: "Appendix", opts: ["Spleen", "Stomach", "Sigmoid colon"]},
+        {q: "Vomiting blood is called:", a: "Hematemesis", opts: ["Hemoptysis", "Hematochezia", "Melena"]},
+        {q: "Coughing up blood is called:", a: "Hemoptysis", opts: ["Hematemesis", "Epistaxis", "Rhinorrhea"]},
+        {q: "Loss of appetite is:", a: "Anorexia", opts: ["Dysphagia", "Polyphagia", "Polydipsia"]},
+        {q: "Difficulty swallowing is:", a: "Dysphagia", opts: ["Dysphasia", "Dyspnea", "Dystonia"]},
+        {q: "Normal bowel sounds are:", a: "High-pitched, gurgling, cascading", opts: ["Low-pitched, booming", "Silent", "Metallic tinkling"]},
+        {q: "A positive Murphy sign suggests inflammation of the:", a: "Gallbladder", opts: ["Liver", "Pancreas", "Spleen"]},
+        {q: "Fluid in the knee is detected by:", a: "Ballottement", opts: ["Phalen's test", "Tinels sign", "McMurray test"]},
+        {q: "Turning the palm down is:", a: "Pronation", opts: ["Supination", "Rotation", "Flexion"]},
+        {q: "Turning the palm up is:", a: "Supination", opts: ["Pronation", "Abduction", "Adduction"]},
+        {q: "Moving the sole inward is:", a: "Inversion", opts: ["Eversion", "Dorsiflexion", "Plantarflexion"]},
+        {q: "Moving the sole outward is:", a: "Eversion", opts: ["Inversion", "Rotation", "Extension"]},
+        {q: "The start of systole is heard as:", a: "S1", opts: ["S2", "S3", "S4"]},
+        {q: "The end of systole/start of diastole is heard as:", a: "S2", opts: ["S1", "S3", "S4"]},
+        {q: "A 'Bruit' indicates:", a: "Turbulent blood flow", opts: ["Normal flow", "Stopped flow", "Backflow"]},
+        {q: "JVP assesses pressure in the:", a: "Right Atrium (Central Venous Pressure)", opts: ["Left Ventricle", "Aorta", "Pulmonary Artery"]},
+        {q: "Skin turgor is used to assess:", a: "Hydration", opts: ["Temperature", "Color", "Lesions"]},
+        {q: "Pectus Excavatum involves:", a: "Sinking of the sternum", opts: ["Protrusion of sternum", "Widening of ribs", "Curvature of spine"]},
+        {q: "Kyphosis is common in:", a: "Elderly / Osteoporosis", opts: ["Children", "Athletes", "Infants"]},
+        {q: "Scoliosis is often screened in:", a: "Adolescents", opts: ["Newborns", "Elderly", "Toddlers"]},
+        {q: "Tactile Fremitus is decreased with:", a: "Pneumothorax / Emphysema", opts: ["Pneumonia (consolidation)", "Tumor", "Fluid"]},
+        {q: "Tactile Fremitus is increased with:", a: "Pneumonia (Consolidation)", opts: ["Pneumothorax", "Asthma", "Pleural Effusion"]},
+        {q: "Resonance is the normal percussion sound over:", a: "Healthy lung tissue", opts: ["Liver", "Bone", "Stomach"]},
+        {q: "Dullness in the abdomen is found over:", a: "Distended bladder / Adipose / Mass", opts: ["Gas", "Empty stomach", "Normal intestine"]},
+        {q: "Umbilicus deviated to the right suggests:", a: "Intra-abdominal mass/pressure", opts: ["Normal variant", "Hernia", "Ascites"]},
+        {q: "Absent bowel sounds must be listened for:", a: "5 minutes", opts: ["1 minute", "30 seconds", "10 seconds"]},
+        {q: "The 12th rib is the landmark for:", a: "Kidney assessment", opts: ["Spleen palpation", "Liver span", "Heart apex"]},
+        {q: "Asking a patient to 'shrug shoulders' tests:", a: "CN XI (Accessory)", opts: ["CN V", "CN VII", "CN X"]},
+        {q: "The aortic valve is on the:", a: "Right side", opts: ["Left side", "Center", "Back"]},
+        {q: "The pulmonic valve is on the:", a: "Left side", opts: ["Right side", "Center", "Back"]},
+        {q: "Erb's point is located at:", a: "3rd Interspace Left Sternal Border", opts: ["2nd Right", "5th Left", "4th Right"]},
+        {q: "Base of the heart is located at the:", a: "Top", opts: ["Bottom", "Left side", "Right side"]},
+        {q: "Apex of the heart is located at the:", a: "Bottom", opts: ["Top", "Middle", "Back"]},
+        {q: "Cyanosis in dark skinned people is best seen in:", a: "Oral mucosa / Conjunctiva", opts: ["Hands", "Feet", "Chest"]},
+        {q: "Pallor in dark skinned people is seen as:", a: "Ashen or gray color", opts: ["White", "Red", "Blue"]},
+        {q: "Erythema in dark skinned people is palpated as:", a: "Increased warmth / Taut skin", opts: ["Coolness", "Softness", "Roughness"]},
+        {q: "Most common skin cancer sign:", a: "Change in mole (ABCDE)", opts: ["Dry skin", "Oily skin", "Hair loss"]},
+        {q: "ABCDE of melanoma stands for:", a: "Asymmetry, Border, Color, Diameter, Elevation/Evolution", opts: ["Area, Bleeding, Color, Depth, Edema", "Age, Body, Cyst, Dermis, Epidermis"]},
+        {q: "Normal capillary refill indicates:", a: "Good peripheral perfusion", opts: ["Anemia", "Hypoxia", "Infection"]},
+        {q: "Venous insufficiency may cause:", a: "Edema / Brown pigmentation", opts: ["Pale skin", "Cool skin", "Hair loss"]},
+        {q: "Arterial insufficiency may cause:", a: "Cool, pale skin / Hair loss", opts: ["Warm skin", "Edema", "Redness"]},
+        {q: "Allen test ensures patency of:", a: "Ulnar artery", opts: ["Radial artery", "Brachial artery", "Femoral artery"]},
+        {q: "Homan's sign (pain on dorsiflexion) was used for:", a: "DVT (Deep Vein Thrombosis)", opts: ["Fracture", "Arthritis", "Gout"]},
+        {q: "Examining the spleen requires:", a: "Gentleness to avoid rupture", opts: ["Deep pressure", "Fist percussion", "Rapid movement"]},
+        {q: "The liver edge should feel:", a: "Smooth and sharp", opts: ["Hard and nodular", "Boggy", "Cannot be felt"]},
+        {q: "Rebound tenderness is found at:", a: "McBurney's Point (Appendicitis)", opts: ["Murphy's Point", "Erb's Point", "Xiphoid"]},
+        {q: "Iliopsoas muscle test is for:", a: "Appendicitis", opts: ["Cholecystitis", "Pancreatitis", "Nephritis"]},
+        {q: "Obturator test is for:", a: "Appendicitis", opts: ["Gallstones", "Ulcers", "Hernia"]},
+        {q: "Ballottement checks for fluid where?", a: "Patella/Knee", opts: ["Elbow", "Shoulder", "Hip"]},
+        {q: "Phalen's test checks for:", a: "Carpal Tunnel Syndrome", opts: ["Rotator Cuff tear", "ACL tear", "Meniscus tear"]},
+        {q: "Tinel's sign checks for:", a: "Carpal Tunnel Syndrome", opts: ["Tennis Elbow", "Gout", "Bursitis"]},
+        {q: "Drop Arm test checks:", a: "Rotator Cuff", opts: ["Carpal Tunnel", "ACL", "MCL"]},
+        {q: "Bulge Sign checks for:", a: "Small amount of fluid in knee", opts: ["Large fluid", "Fracture", "Dislocation"]}
+    ];
+
+    // State Variables
+    let questions = [];
+    let currentMode = 'menu'; 
+    let currentIndex = 0;
+    let score = 0;
+    let timerInterval;
+    let isTTS = false;
+    let timeLeft = 0;
+    
+    // Gamification Vars
+    let xp = 0;
+    let level = 1;
+    let streak = 0;
+    let badges = {
+        speedster: false, // Answer within 3 seconds
+        streak5: false,   // 5 correct in a row
+        streak10: false,  // 10 correct in a row
+        survivor: false   // Use Aladdin's clue
+    };
+
+    // Customization Vars
+    let qLimit = 130;
+    let tLimit = 15;
+
+    // DOM Elements
+    const appArea = document.getElementById('app-area');
+    const scoreDisplay = document.getElementById('score-display');
+    const xpDisplay = document.getElementById('xp-display');
+    const levelDisplay = document.getElementById('level-display');
+    const xpBar = document.getElementById('xp-bar');
+    const badgeArea = document.getElementById('badge-area');
+    const petCanvas = document.getElementById('pet-canvas');
+    const petCtx = petCanvas.getContext('2d');
+    const petMoodText = document.getElementById('pet-mood');
+    const petSpeech = document.getElementById('pet-speech');
+    const ttsToggle = document.getElementById('tts-toggle');
+    const cursor = document.getElementById('custom-cursor');
+
+    // --- MOUSE & CLICK EFFECTS ---
+    document.addEventListener('mousemove', (e) => {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top = e.clientY + 'px';
+    });
+
+    document.addEventListener('click', (e) => {
+        const burst = document.createElement('div');
+        burst.className = 'click-burst';
+        burst.innerText = "AMER ALSHARIF ❤️❤️❤️";
+        burst.style.left = e.clientX + 'px';
+        burst.style.top = e.clientY + 'px';
+        document.body.appendChild(burst);
+        setTimeout(() => burst.remove(), 1000);
+    });
+
+    // --- INITIALIZATION ---
+    function init() {
+        renderMenu();
+        drawPet('neutral');
+        ttsToggle.addEventListener('change', (e) => isTTS = e.target.checked);
+        renderBadges();
+    }
+
+    // --- GAMIFICATION LOGIC ---
+    function addXP(amount) {
+        xp += amount;
+        xpDisplay.innerText = xp;
+        
+        // Level up every 500 XP
+        let nextLevel = Math.floor(xp / 500) + 1;
+        if (nextLevel > level) {
+            level = nextLevel;
+            levelDisplay.innerText = level;
+            updatePet('happy', "Level Up! Way to go!");
+            // Visual pulse
+            levelDisplay.style.fontSize = "1.5em";
+            setTimeout(()=> levelDisplay.style.fontSize = "1em", 500);
+        }
+
+        // Bar Fill
+        let progress = (xp % 500) / 500 * 100;
+        xpBar.style.width = progress + '%';
+    }
+
+    function unlockBadge(id, icon, title) {
+        if (!badges[id]) {
+            badges[id] = true;
+            addXP(200); // Bonus XP
+            renderBadges();
+            updatePet('happy', `Unlocked: ${title}!`);
+            if(isTTS) speak(`Congratulations! You unlocked the ${title} badge.`);
+        }
+    }
+
+    function renderBadges() {
+        badgeArea.innerHTML = '';
+        const badgeList = [
+            { id: 'speedster', icon: '⚡', title: 'Speedster' },
+            { id: 'streak5', icon: '🔥', title: 'On Fire' },
+            { id: 'streak10', icon: '🎯', title: 'Sharpshooter' },
+            { id: 'survivor', icon: '🧞', title: 'Aladdin\'s Friend' }
+        ];
+
+        badgeList.forEach(b => {
+            let div = document.createElement('div');
+            div.className = `badge ${badges[b.id] ? 'unlocked' : 'locked'}`;
+            div.title = b.title;
+            div.innerHTML = b.icon;
+            badgeArea.appendChild(div);
+        });
+    }
+
+    // --- LOGIC: SHUFFLE & PREPARE ---
+    function prepareQuestions() {
+        // Read customization inputs if present
+        const limitInput = document.getElementById('q-count');
+        const timeInput = document.getElementById('t-limit');
+        if(limitInput) qLimit = limitInput.value === 'all' ? rawData.length : parseInt(limitInput.value);
+        if(timeInput) tLimit = parseInt(timeInput.value);
+
+        let shuffled = [...rawData].sort(() => 0.5 - Math.random());
+        questions = shuffled.slice(0, qLimit);
+        currentIndex = 0;
+        score = 0;
+        streak = 0;
+        scoreDisplay.innerText = 0;
+    }
+
+    // --- VIEW: MENU ---
+    function renderMenu() {
+        currentMode = 'menu';
+        clearInterval(timerInterval);
+        appArea.innerHTML = `
+            <div style="text-align:center; padding: 20px;">
+                <h2 style="color:var(--accent-color); margin-bottom:30px;">Select Mode</h2>
+                
+                <!-- CUSTOMIZATION SETTINGS -->
+                <div style="background:#1e293b; padding:15px; border-radius:10px; border:1px solid #334155; margin-bottom:20px; max-width:400px; margin-left:auto; margin-right:auto;">
+                    <div class="setting-row">
+                        <label class="setting-label">Number of Questions:</label>
+                        <select id="q-count" class="setting-input">
+                            <option value="10">10 Questions (Quick)</option>
+                            <option value="20">20 Questions</option>
+                            <option value="50">50 Questions</option>
+                            <option value="130" selected>130 Questions</option>
+                            <option value="all">All Available</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label class="setting-label">Timer (Challenge Mode):</label>
+                        <input type="number" id="t-limit" class="setting-input" value="15" min="5" max="60">
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <button class="menu-btn" onclick="startQuiz('practice')">Practice Mode</button>
+                    <button class="menu-btn" onclick="startQuiz('challenge')">Challenge Mode</button>
+                    <button class="menu-btn review-mode" onclick="startQuiz('review')">Review Mode (Study)</button>
+                    <button class="menu-btn" onclick="startQuiz('flashcard')">Flashcards</button>
+                </div>
+            </div>
+        `;
+        updatePet('neutral', "Select a mode!");
+    }
+
+    // --- LOGIC: START ---
+    window.startQuiz = function(mode) {
+        currentMode = mode;
+        prepareQuestions();
+        if (mode === 'challenge') timeLeft = tLimit;
+        renderQuestion();
+    };
+
+    // --- VIEW: QUESTION ---
+    function renderQuestion() {
+        if (currentIndex >= questions.length) {
+            renderEndScreen();
+            return;
+        }
+
+        const q = questions[currentIndex];
+        let opts = [...q.opts, q.a];
+        opts.sort(() => 0.5 - Math.random());
+
+        window.speechSynthesis.cancel();
+
+        if (currentMode === 'flashcard') {
+            renderFlashcard(q);
+        } else {
+            renderQuizItem(q, opts);
+        }
+
+        // TTS
+        if (isTTS) {
+            const questionUtterance = new SpeechSynthesisUtterance(q.q);
+            questionUtterance.rate = 1.1;
+            window.speechSynthesis.speak(questionUtterance);
+            
+            if (currentMode === 'review') {
+                const ansUtterance = new SpeechSynthesisUtterance(`Correct answer: ${q.a}`);
+                window.speechSynthesis.speak(ansUtterance);
+            }
+        }
+    }
+
+    function renderQuizItem(q, opts) {
+        let timerHTML = currentMode === 'challenge' ? 
+            `<div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>` : '';
+
+        // Buttons
+        let optionsHTML = opts.map((opt, i) => {
+            let extraClass = '';
+            let id = `opt-${i}`;
+            let isCorrect = (opt === q.a);
+            
+            if (currentMode === 'review' && isCorrect) extraClass = 'review-correct';
+            let clickAction = currentMode === 'review' ? '' : `onclick="handleAnswer(this, '${opt.replace(/'/g, "\\'")}', '${q.a.replace(/'/g, "\\'")}')"`;
+            
+            return `<button id="${id}" class="option-btn ${extraClass}" data-ans="${opt}" ${clickAction}>${opt}</button>`;
+        }).join('');
+
+        // Aladdin Logic (Hide in review/flashcard)
+        let aladdinHTML = (currentMode === 'practice' || currentMode === 'challenge') ? 
+            `<button class="control-btn aladdin-btn" onclick="askAladdin('${q.a.replace(/'/g, "\\'")}')">🧞 Ask Aladdin (Clue)</button>` : '';
+
+        // Next/End
+        let nextBtnAction = "nextQuestion()";
+        let nextBtnText = currentMode === 'review' ? "Next" : "Skip";
+
+        let html = `
+            ${timerHTML}
+            <div class="question-box" style="position:relative;">
+                <div style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:10px;">
+                    Question ${currentIndex + 1} / ${questions.length}
+                </div>
+                <div class="q-text">${q.q}</div>
+                
+                <div id="clue-bubble" class="clue-bubble"></div>
+
+                <div class="options">
+                    ${optionsHTML}
+                </div>
+            </div>
+            <div class="controls">
+                <button class="control-btn btn-end" onclick="renderEndScreen()">End Quiz</button>
+                ${aladdinHTML}
+                <button class="control-btn active" onclick="${nextBtnAction}">${nextBtnText}</button>
+            </div>
+        `;
+        appArea.innerHTML = html;
+
+        if (currentMode === 'challenge') startTimer();
+        
+        if (currentMode !== 'review') updatePet('waiting', "Thinking...");
+    }
+
+    function renderFlashcard(q) {
+        appArea.innerHTML = `
+            <div style="perspective:1000px; width:100%; height:100%; display:flex; flex-direction:column; align-items:center;">
+                 <div style="color:var(--text-secondary); margin-bottom:10px;">Card ${currentIndex + 1}</div>
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="fc-front">
+                            ${q.q}
+                            <div style="position:absolute; bottom:10px; font-size:0.8rem; color:var(--text-secondary)">(Click to Flip)</div>
+                        </div>
+                        <div class="fc-back">${q.a}</div>
+                    </div>
+                </div>
+                <div class="controls" style="width:100%">
+                    <button class="control-btn btn-end" onclick="renderMenu()">Exit</button>
+                    <button class="control-btn active" onclick="nextQuestion()">Next Card</button>
+                </div>
+            </div>`;
+        updatePet('neutral', "Flip it!");
+    }
+
+    // --- CLUE LOGIC ---
+    window.askAladdin = function(correct) {
+        const btns = document.querySelectorAll('.option-btn');
+        let wrongIndices = [];
+        
+        // Find wrong answers
+        btns.forEach((btn, index) => {
+            if (btn.innerText !== correct && !btn.classList.contains('dimmed')) {
+                wrongIndices.push(index);
+            }
+        });
+
+        if (wrongIndices.length < 2) return; // Not enough options to remove
+
+        // Shuffle and take 2
+        wrongIndices.sort(() => Math.random() - 0.5);
+        let toRemove = wrongIndices.slice(0, 2);
+
+        // Visual
+        updatePet('happy', "Aladdin is helping!");
+        const bubble = document.getElementById('clue-bubble');
+        bubble.style.display = 'block';
+        bubble.innerHTML = "🧞 <b>Aladdin says:</b><br>I've removed two wrong answers for you!";
+        
+        toRemove.forEach(idx => {
+            btns[idx].classList.add('dimmed');
+        });
+
+        unlockBadge('survivor', '🧞', 'Aladdin\'s Friend');
+    };
+
+    // --- ANSWER HANDLING ---
+    window.handleAnswer = function(btn, selected, correct) {
+        clearInterval(timerInterval);
+        if (isTTS) window.speechSynthesis.cancel();
+
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(b => b.disabled = true);
+
+        if (selected === correct) {
+            btn.classList.add('correct');
+            score++;
+            scoreDisplay.innerText = score;
+            scoreDisplay.style.animation = "pump 0.2s";
+            
+            // Gamification
+            streak++;
+            addXP(100);
+            if (currentMode === 'challenge') addXP(timeLeft * 5); // Speed bonus
+            if (streak === 5) unlockBadge('streak5', '🔥', 'On Fire');
+            if (streak === 10) unlockBadge('streak10', '🎯', 'Sharpshooter');
+            if (currentMode === 'challenge' && (tLimit - timeLeft) < 3) unlockBadge('speedster', '⚡', 'Speedster');
+
+            updatePet('happy', "Correct! Good job!");
+            if(isTTS) speak("Correct!");
+        } else {
+            btn.classList.add('wrong');
+            streak = 0; // Reset streak
+            allBtns.forEach(b => {
+                if (b.innerText === correct) b.classList.add('correct');
+            });
+            updatePet('sad', "Oh no!");
+            if(isTTS) speak("Incorrect. The answer is " + correct);
+        }
+
+        setTimeout(nextQuestion, 2000);
+    };
+
+    window.nextQuestion = function() {
+        currentIndex++;
+        renderQuestion();
+    };
+
+    function startTimer() {
+        timeLeft = tLimit;
+        const fill = document.getElementById('timer-fill');
+        if(!fill) return;
+        
+        fill.style.width = '100%';
+        fill.style.transition = 'none';
+        void fill.offsetWidth;
+        fill.style.transition = `width ${tLimit}s linear`;
+        fill.style.width = '0%';
+
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                const allBtns = document.querySelectorAll('.option-btn');
+                allBtns.forEach(b => b.disabled = true);
+                updatePet('sad', "Time's up!");
+                if(isTTS) { window.speechSynthesis.cancel(); speak("Time is up"); }
+                setTimeout(nextQuestion, 1500);
+            }
+        }, 1000);
+    }
+
+    // --- END SCREEN & CONFETTI ---
+    window.renderEndScreen = function() {
+        clearInterval(timerInterval);
+        appArea.innerHTML = `
+            <div style="text-align:center; padding:40px;">
+                <h2 style="font-size:2rem; color:var(--success);">Session Complete!</h2>
+                <div style="font-size:4rem; font-weight:bold; margin:20px 0;">${score} / ${currentIndex}</div>
+                <div style="color:var(--gold); font-size:1.5rem; margin-bottom:20px;">Total XP Earned: ${xp}</div>
+                <p>Great work, Amer!</p>
+                <button class="menu-btn" onclick="renderMenu()">Return to Menu</button>
+            </div>
+        `;
+        updatePet('happy', "We finished! Amazing!");
+        startConfetti();
+    };
+
+    function startConfetti() {
+        const canvas = document.getElementById('confetti-canvas');
+        canvas.style.display = 'block';
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const ctx = canvas.getContext('2d');
+        const pieces = [];
+        const colors = ['#f00', '#0f0', '#00f', '#ff0', '#0ff', '#f0f'];
+
+        for (let i = 0; i < 200; i++) {
+            pieces.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                w: Math.random() * 10 + 5,
+                h: Math.random() * 10 + 5,
+                c: colors[Math.floor(Math.random() * colors.length)],
+                s: Math.random() * 5 + 2
+            });
+        }
+
+        function loop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            pieces.forEach(p => {
+                p.y += p.s;
+                if (p.y > canvas.height) p.y = -20;
+                ctx.fillStyle = p.c;
+                ctx.fillRect(p.x, p.y, p.w, p.h);
+            });
+            requestAnimationFrame(loop);
+        }
+        loop();
+        setTimeout(() => { canvas.style.display = 'none'; }, 5000);
+    }
+
+    function speak(text) {
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.rate = 1.1;
+        window.speechSynthesis.speak(msg);
+    }
+
+    // --- PET DRAWING ---
+    function drawPet(mood) {
+        petCtx.clearRect(0, 0, 150, 150);
+        
+        petCtx.fillStyle = '#38bdf8';
+        petCtx.beginPath(); petCtx.arc(75, 75, 60, 0, Math.PI * 2); petCtx.fill();
+        
+        petCtx.fillStyle = '#0f172a';
+        if (mood === 'happy') {
+            petCtx.beginPath(); petCtx.arc(55, 65, 10, Math.PI, 0); petCtx.fill();
+            petCtx.beginPath(); petCtx.arc(95, 65, 10, Math.PI, 0); petCtx.fill();
+        } else if (mood === 'sad') {
+            petCtx.font = "20px Arial"; petCtx.fillText("X", 48, 70); petCtx.fillText("X", 88, 70);
+        } else {
+            petCtx.beginPath(); petCtx.arc(55, 65, 8, 0, Math.PI * 2); petCtx.fill();
+            petCtx.beginPath(); petCtx.arc(95, 65, 8, 0, Math.PI * 2); petCtx.fill();
+        }
+
+        petCtx.lineWidth = 4; petCtx.strokeStyle = '#0f172a';
+        petCtx.beginPath();
+        if (mood === 'happy') petCtx.arc(75, 85, 25, 0, Math.PI);
+        else if (mood === 'sad') petCtx.arc(75, 110, 25, Math.PI, 0);
+        else { petCtx.moveTo(55, 95); petCtx.lineTo(95, 95); }
+        petCtx.stroke();
+    }
+
+    function updatePet(mood, speech) {
+        drawPet(mood);
+        petMoodText.innerText = "Status: " + (mood.charAt(0).toUpperCase() + mood.slice(1));
+        petSpeech.innerText = `"${speech}"`;
+    }
+
+    init();
+</script>
+</body>
+</html>
